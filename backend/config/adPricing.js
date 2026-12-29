@@ -1,0 +1,17 @@
+
+const AD_PRICING = {
+    ARTIFICIAL_WOOD: 5000,
+    NATURAL_WOOD: 5000,
+    POWER_TOOL: 10000,
+    HAND_TOOL: 7000
+};
+
+const FREE_AD_LIMIT = 3;
+
+const MIN_WALLET_CHARGE = 50000;
+
+module.exports = {
+    AD_PRICING,
+    FREE_AD_LIMIT,
+    MIN_WALLET_CHARGE
+};
