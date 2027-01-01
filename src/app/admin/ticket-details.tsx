@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import {
   View,
@@ -8,8 +7,11 @@ import {
   Pressable,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
+
 import { useLocalSearchParams, router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   getSupportTicketById,
@@ -41,6 +43,7 @@ type Ticket = {
 
 export default function AdminTicketDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
 
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [reply, setReply] = useState('');
@@ -52,7 +55,10 @@ export default function AdminTicketDetailsScreen() {
       const data = await getSupportTicketById(id);
       setTicket(data.ticket || data);
     } catch (error: any) {
-      console.log('LOAD TICKET ERROR:', error.response?.data || error.message);
+      console.log(
+        'LOAD TICKET ERROR:',
+        error.response?.data || error.message
+      );
       Alert.alert('خطا', 'دریافت اطلاعات تیکت انجام نشد.');
     } finally {
       setLoading(false);
@@ -84,7 +90,10 @@ export default function AdminTicketDetailsScreen() {
 
       Alert.alert('موفق', 'پاسخ شما با موفقیت ارسال شد.');
     } catch (error: any) {
-      console.log('SEND REPLY ERROR:', error.response?.data || error.message);
+      console.log(
+        'SEND REPLY ERROR:',
+        error.response?.data || error.message
+      );
       Alert.alert('خطا', 'ارسال پاسخ انجام نشد.');
     } finally {
       setSending(false);
@@ -112,11 +121,16 @@ export default function AdminTicketDetailsScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior="padding"
+      keyboardVerticalOffset={0}
+    >
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <Text style={styles.pageTitle}>جزئیات تیکت</Text>
 
@@ -159,10 +173,14 @@ export default function AdminTicketDetailsScreen() {
               ]}
             >
               <Text style={styles.sender}>
-                {item.senderRole === 'ADMIN' ? 'پاسخ پشتیبانی' : 'مشتری'}
+                {item.senderRole === 'ADMIN'
+                  ? 'پاسخ پشتیبانی'
+                  : 'مشتری'}
               </Text>
 
-              <Text style={styles.messageText}>{item.message}</Text>
+              <Text style={styles.messageText}>
+                {item.message}
+              </Text>
 
               {item.createdAt && (
                 <Text style={styles.messageDate}>
@@ -172,12 +190,19 @@ export default function AdminTicketDetailsScreen() {
             </View>
           ))
         ) : (
-          <Text style={styles.emptyMessages}>هنوز پیامی ثبت نشده است.</Text>
+          <Text style={styles.emptyMessages}>
+            هنوز پیامی ثبت نشده است.
+          </Text>
         )}
       </ScrollView>
 
       {ticket.status !== 'CLOSED' && (
-        <View style={styles.replyContainer}>
+        <View
+          style={[
+            styles.replyContainer,
+            { paddingBottom: Math.max(insets.bottom, 12) },
+          ]}
+        >
           <TextInput
             style={styles.replyInput}
             placeholder="پاسخ خود را بنویسید..."
@@ -186,6 +211,7 @@ export default function AdminTicketDetailsScreen() {
             onChangeText={setReply}
             multiline
             textAlign="right"
+            textAlignVertical="top"
           />
 
           <Pressable
@@ -199,7 +225,9 @@ export default function AdminTicketDetailsScreen() {
             {sending ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.sendButtonText}>ارسال پاسخ</Text>
+              <Text style={styles.sendButtonText}>
+                ارسال پاسخ
+              </Text>
             )}
           </Pressable>
         </View>
@@ -207,9 +235,11 @@ export default function AdminTicketDetailsScreen() {
 
       {ticket.status === 'CLOSED' && (
         <View style={styles.closedBox}>
-          <Text style={styles.closedText}>این تیکت بسته شده است.</Text>
+          <Text style={styles.closedText}>
+            این تیکت بسته شده است.
+          </Text>
         </View>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }

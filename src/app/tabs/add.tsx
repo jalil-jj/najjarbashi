@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useState } from 'react';
 
 import {
@@ -109,6 +108,12 @@ const toEnglishDigits = (value: string) =>
     .replace(/[٠-٩]/g, digit =>
       String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)),
     );
+
+// قالب‌بندی قیمت با جداکننده سه‌رقمی
+const formatPrice = (value: string) => {
+  const digits = toEnglishDigits(value).replace(/[^\d]/g, '');
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+};
 
 const getImageUrl = (path: string) => {
   if (path.startsWith('http://') || path.startsWith('https://')) {
@@ -437,8 +442,21 @@ export default function AddScreen() {
 
       <TextInput
         style={styles.input}
-        value={form[field]}
-        onChangeText={value => updateField(field, value)}
+        value={
+          field === 'price'
+            ? formatPrice(form[field])
+            : form[field]
+        }
+        onChangeText={value => {
+          if (field === 'price') {
+            updateField(
+              field,
+              toEnglishDigits(value).replace(/[^\d]/g, ''),
+            );
+          } else {
+            updateField(field, value);
+          }
+        }}
         placeholder={placeholder}
         placeholderTextColor="#999999"
         keyboardType={numeric ? 'numeric' : 'default'}
@@ -619,7 +637,9 @@ export default function AddScreen() {
       }
     }
 
-    const price = Number(toEnglishDigits(form.price));
+    const price = Number(
+      toEnglishDigits(form.price).replace(/,/g, ''),
+    );
     const quantity = Number(toEnglishDigits(form.quantity));
 
     if (
@@ -688,7 +708,7 @@ export default function AddScreen() {
       condition,
       brand: form.brand.trim(),
       quantity: toEnglishDigits(form.quantity),
-      price: toEnglishDigits(form.price),
+      price: toEnglishDigits(form.price).replace(/,/g, ''),
       description: form.description.trim(),
       province: form.province,
       city: form.city,

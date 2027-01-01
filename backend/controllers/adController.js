@@ -376,6 +376,7 @@ const getAdById = async (req, res) => {
 
 // ویرایش آگهی
 
+
 const updateAd = async (req, res) => {
   try {
     const ad = await Ad.findById(req.params.id);
@@ -392,11 +393,15 @@ const updateAd = async (req, res) => {
 
     const isAdmin = req.customer.role === "ADMIN";
 
-    if (isOwner) {
-      ad.status = "PENDING";
-      ad.rejectionReason = null;
+    // جلوگیری از ویرایش آگهی دیگران
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "اجازه ویرایش این آگهی را ندارید",
+      });
     }
 
+    // ابتدا وضعیت فعلی بررسی می‌شود
     if (
       isOwner &&
       !isAdmin &&
@@ -440,6 +445,7 @@ const updateAd = async (req, res) => {
       }
     });
 
+    // پس از تأیید مجاز بودن ویرایش، ارسال مجدد
     if (isOwner && !isAdmin) {
       ad.status = "PENDING";
       ad.rejectionReason = null;
@@ -466,6 +472,7 @@ const updateAd = async (req, res) => {
     });
   }
 };
+
 
 
 

@@ -1,4 +1,3 @@
-
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -187,14 +186,15 @@ const styles = StyleSheet.create({
 
   replyContainer: {
     backgroundColor: '#FFFFFF',
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: '#E5E0D6',
   },
 
   messageInput: {
-    minHeight: 75,
-    maxHeight: 130,
+    minHeight: 65,
+    maxHeight: 110,
     backgroundColor: '#F8F7F3',
     borderWidth: 1,
     borderColor: '#DDD8CE',

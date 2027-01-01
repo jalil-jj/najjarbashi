@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from 'react';
 import {
   View,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 
 import { useLocalSearchParams, useFocusEffect, router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   getSupportTicketById,
@@ -47,6 +47,7 @@ const statusLabels: Record<string, string> = {
 
 export default function TicketDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
 
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [message, setMessage] = useState('');
@@ -92,7 +93,6 @@ export default function TicketDetailsScreen() {
 
       setMessage('');
       await loadTicket();
-
     } catch (error: any) {
       console.log(
         'SEND TICKET MESSAGE ERROR:',
@@ -136,12 +136,14 @@ export default function TicketDetailsScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
+      keyboardVerticalOffset={0}
     >
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <Text style={styles.pageTitle}>جزئیات درخواست پشتیبانی</Text>
 
@@ -222,7 +224,12 @@ export default function TicketDetailsScreen() {
       </ScrollView>
 
       {!isClosed && (
-        <View style={styles.replyContainer}>
+        <View
+          style={[
+            styles.replyContainer,
+            { paddingBottom: Math.max(insets.bottom, 12) },
+          ]}
+        >
           <TextInput
             style={styles.messageInput}
             placeholder="پیام خود را بنویسید..."
